@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CetoNav — Predictive AI Navigation for Whale-Safe, Low-Emission Voyages</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              deep: '#040B14',
+              surface: '#0B1A2B',
+              mint: '#00F0B5',
+              cyan: '#38BDF8',
+              coral: '#FF4D4D',
+              amber: '#FF8C42',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #040B14;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Surface */
+    .glass-card {
+      background: rgba(11, 26, 43, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .glass-card-mint {
+      background: rgba(11, 26, 43, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 181, 0.45);
+      box-shadow: 0 0 32px rgba(0, 240, 181, 0.12);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.35), rgba(0, 240, 181, 0.65));
+      outline: none;
+    }
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00F0B5;
+      border: 3px solid #040B14;
+      box-shadow: 0 0 12px rgba(0, 240, 181, 0.7);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].time-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].time-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00F0B5;
+      border: 3px solid #040B14;
+      box-shadow: 0 0 12px rgba(0, 240, 181, 0.7);
+      cursor: pointer;
+    }
+
+    /* Subtle Hero Grid */
+    .ocean-grid {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Glow Text */
+    .glow-mint {
+      text-shadow: 0 0 24px rgba(0, 240, 181, 0.35);
+    }
+
+    /* Toast Animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-ocean-mint/30 selection:text-ocean-mint">
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#040B14]/80 backdrop-blur-lg border-b border-sky-400/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-ocean-surface border border-ocean-mint/40 flex items-center justify-center shadow-lg shadow-ocean-mint/10 group-hover:border-ocean-mint transition">
+          <!-- Minimal SVG whale-tail + routing arc icon -->
+          <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 22C9 22 12 10 20 8C24 7 27 8.5 28 10" stroke="#00F0B5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <path d="M16 24V15M16 15C14 12.5 10.5 11.5 8 12.5C9.5 15 12 16 16 15ZM16 15C18 12.5 21.5 11.5 24 12.5C22.5 15 20 16 16 15Z" stroke="#F8FAFC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28" cy="10" r="2.2" fill="#00F0B5"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-xl tracking-tight text-white">Ceto<span class="text-ocean-mint">Nav</span></span>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#problem" class="hover:text-ocean-mint transition">Problem</a>
+        <a href="#demo" class="hover:text-ocean-mint transition">Live Demo</a>
+        <a href="#impact" class="hover:text-ocean-mint transition">Impact</a>
+        <a href="#business" class="hover:text-ocean-mint transition">Business</a>
+        <a href="#roadmap" class="hover:text-ocean-mint transition">Roadmap</a>
+      </nav>
+
+      <!-- Right CTA -->
+      <button onclick="openPilotModal()" class="px-4 py-2 rounded-xl bg-ocean-mint text-[#040B14] font-semibold text-sm hover:bg-[#34f7c7] transition shadow-lg shadow-ocean-mint/20 active:scale-95">
+        Request Pilot
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section class="relative pt-28 pb-20 lg:pt-36 lg:pb-24 ocean-grid overflow-hidden">
+    <!-- Ambient Ocean Glows -->
+    <div class="pointer-events-none absolute top-16 left-1/4 w-96 h-96 bg-ocean-mint/10 rounded-full blur-[120px]"></div>
+    <div class="pointer-events-none absolute bottom-0 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-[120px]"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-3xl mx-auto text-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-xs font-medium text-ocean-mint mb-6">
+          <span class="w-2 h-2 rounded-full bg-ocean-mint animate-pulse"></span>
+          Pilot Target: Pelagos Sanctuary, Monaco &bull; MOPC 2027
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.1] mb-6">
+          Predictive AI Navigation for <span class="text-ocean-mint glow-mint">Whale-Safe</span>, Low-Emission Voyages.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-9">
+          72-hour whale probability heatmaps &amp; current-optimized eco-routing for Mediterranean yachts and ferries. Zero onboard hardware. Direct fuel ROI.
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#demo" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-ocean-mint text-[#040B14] font-semibold text-sm sm:text-base hover:bg-[#34f7c7] transition shadow-xl shadow-ocean-mint/20 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Launch Interactive Demo
+          </a>
+          <button onclick="openSummaryModal()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl glass-card text-white font-semibold text-sm sm:text-base hover:border-ocean-mint/50 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-ocean-mint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Download Executive Summary
+          </button>
+        </div>
+
+        <!-- Quick Trust Metrics -->
+        <div class="mt-12 grid grid-cols-3 gap-4 max-w-xl mx-auto pt-8 border-t border-sky-400/15">
+          <div>
+            <p class="font-display font-bold text-xl sm:text-2xl text-white">72h</p>
+            <p class="text-xs text-slate-400 mt-0.5">Forecast Horizon</p>
+          </div>
+          <div>
+            <p class="font-display font-bold text-xl sm:text-2xl text-ocean-mint">5–8%</p>
+            <p class="text-xs text-slate-400 mt-0.5">Fuel &amp; CO₂ Saved</p>
+          </div>
+          <div>
+            <p class="font-display font-bold text-xl sm:text-2xl text-white">€0</p>
+            <p class="text-xs text-slate-400 mt-0.5">Hardware Retrofit</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PROBLEM COMPARISON SECTION (#problem) -->
+  <section id="problem" class="py-20 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">The Governance Gap</p>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Static Rules Fail in a Dynamic Ocean</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base">
+          In the Mediterranean’s Pelagos Sanctuary—right off Monaco—heavy superyacht and ferry corridors overlap directly with fin and sperm whale feeding grounds.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
+        <!-- Left: Static MPAs (Fail) -->
+        <div class="glass-card rounded-2xl p-6 sm:p-8 border-red-500/30 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-ocean-coral to-ocean-amber"></div>
+          <div class="flex items-center justify-between mb-5">
+            <span class="px-3 py-1 rounded-full bg-red-500/15 text-ocean-coral text-xs font-semibold border border-red-500/30">Current Approach</span>
+            <span class="text-ocean-coral font-display font-bold text-sm">Static MPAs &times;</span>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Fixed Boundaries Miss Moving Whales</h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            Whale migrations shift constantly with sea surface temperature (SST), currents, and prey aggregation. Fixed polygonal zones cannot adapt in real time.
+          </p>
+          <ul class="space-y-3 text-sm text-slate-300">
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-coral mt-0.5">&#x2715;</span>
+              <span>Whales migrate outside fixed boundaries, causing continued fatal ship strikes.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-coral mt-0.5">&#x2715;</span>
+              <span>Chronic underwater radiated noise disrupts communication and foraging.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-coral mt-0.5">&#x2715;</span>
+              <span>Blanket speed limits increase voyage time and burn extra fuel unnecessarily.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: CetoNav Dynamic MSP (Win) -->
+        <div class="glass-card-mint rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-ocean-mint to-ocean-cyan"></div>
+          <div class="flex items-center justify-between mb-5">
+            <span class="px-3 py-1 rounded-full bg-ocean-mint/15 text-ocean-mint text-xs font-semibold border border-ocean-mint/30">CetoNav Solution</span>
+            <span class="text-ocean-mint font-display font-bold text-sm">Dynamic MSP &#x2713;</span>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">72-Hour Predictive Eco-Corridors</h3>
+          <p class="text-slate-300 text-sm leading-relaxed mb-5">
+            Our AI fuses satellite oceanography, historical/acoustic records, and live AIS data to forecast whale probability corridors directly in the bridge ECDIS.
+          </p>
+          <ul class="space-y-3 text-sm text-slate-200">
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-mint mt-0.5">&#x2713;</span>
+              <span>Dynamic curved routes steer vessels cleanly around high-risk whale hotspots.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-mint mt-0.5">&#x2713;</span>
+              <span>Targeted 2–3 knot speed advisories slash acoustic stress in foraging zones.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-ocean-mint mt-0.5">&#x2713;</span>
+              <span>Current-optimized routing cuts fuel consumption &amp; CO₂ by 5–8% per voyage.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CORE FEATURE — INTERACTIVE MAP SIMULATOR (#demo) -->
+  <section id="demo" class="py-20 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">Interactive Proof-of-Concept</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Pelagos Sanctuary Live Simulator</h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-xl">
+            Toggle between a standard direct route and CetoNav’s predictive eco-route, or scrub through the 72-hour forecast to watch hotspots drift with Mediterranean currents.
+          </p>
+        </div>
+
+        <!-- Route Mode Toggle -->
+        <div class="inline-flex p-1.5 rounded-xl bg-ocean-surface border border-sky-400/20 self-start">
+          <button id="btn-standard" onclick="setRouteMode('standard')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white">
+            Standard Route
+          </button>
+          <button id="btn-eco" onclick="setRouteMode('eco')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-ocean-mint text-[#040B14] shadow-md shadow-ocean-mint/20">
+            CetoNav Eco-Route
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Map Canvas Panel (8 cols) -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 sm:p-5 flex flex-col">
+          <!-- Canvas Header Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-3 px-1">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ocean-coral/80"></span> Whale Hotspot (AI Forecast)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-ocean-mint rounded"></span> CetoNav Safe Route</span>
+              <span class="flex items-center gap-1.5 hidden sm:flex"><span class="w-3 h-0.5 bg-ocean-coral/80 border-b border-dashed"></span> Direct Route</span>
+            </div>
+            <span class="font-mono text-sky-300">43.7°N 7.4°E → 42.6°N 9.4°E</span>
+          </div>
+
+          <!-- Responsive Canvas Container -->
+          <div id="map-container" class="relative w-full h-[360px] sm:h-[420px] rounded-xl overflow-hidden bg-[#051120] border border-sky-400/20">
+            <canvas id="pelagosCanvas" class="w-full h-full block"></canvas>
+            <!-- Floating Forecast Timestamp Badge -->
+            <div class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-[#040B14]/80 backdrop-blur border border-sky-400/25 text-xs font-mono text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-ocean-mint animate-pulse"></span>
+              Forecast: <span id="canvas-time-label" class="text-ocean-mint font-semibold">Now (+0h)</span>
+            </div>
+          </div>
+
+          <!-- Interactive Time Slider + Play/Pause -->
+          <div class="mt-4 pt-4 border-t border-sky-400/15 flex flex-col sm:flex-row items-center gap-4">
+            <button id="play-toggle" onclick="togglePlay()" class="shrink-0 w-10 h-10 rounded-xl bg-ocean-surface border border-ocean-mint/40 text-ocean-mint hover:bg-ocean-mint hover:text-[#040B14] transition flex items-center justify-center" title="Play / Pause 72h Forecast">
+              <svg id="play-icon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+
+            <div class="w-full">
+              <input id="time-slider" type="range" min="0" max="72" step="1" value="0" class="time-slider" oninput="handleSlider(this.value)" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5 px-0.5">
+                <span>Now</span>
+                <span>+24h</span>
+                <span>+48h</span>
+                <span>+72h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live KPI Dashboard Panel (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4 justify-between">
+          <!-- KPI Card 1: Whale Strike Risk -->
+          <div class="glass-card rounded-2xl p-5 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Whale Strike Risk</span>
+              <span id="kpi-risk-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint">-56% vs Direct</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <span id="kpi-risk-value" class="font-display font-bold text-3xl text-ocean-mint">22%</span>
+              <span id="kpi-risk-label" class="text-sm font-medium text-slate-300">Low Risk</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 mt-3 overflow-hidden">
+              <div id="kpi-risk-bar" class="h-full rounded-full bg-ocean-mint transition-all duration-300" style="width: 22%;"></div>
+            </div>
+          </div>
+
+          <!-- KPI Card 2: Underwater Noise -->
+          <div class="glass-card rounded-2xl p-5 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Underwater Noise</span>
+              <span id="kpi-noise-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint">-9 dB Quieter</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="kpi-noise-value" class="font-display font-bold text-3xl text-white">169</span>
+              <span class="text-sm text-slate-400">dB re 1 &mu;Pa</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+              Gentle 2–3 kt speed advisory inside sensitive fin whale acoustic corridors.
+            </p>
+          </div>
+
+          <!-- KPI Card 3: Fuel & CO2 Burn -->
+          <div class="glass-card rounded-2xl p-5 flex-1 flex flex-col justify-center">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Fuel &amp; CO₂ Burn</span>
+              <span id="kpi-fuel-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint">Eco-Optimized</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="kpi-fuel-value" class="font-display font-bold text-3xl text-ocean-mint">-6.4%</span>
+              <span id="kpi-fuel-label" class="text-sm font-medium text-slate-300">Saved / Voyage</span>
+            </div>
+            <p id="kpi-fuel-sub" class="text-xs text-slate-400 mt-2">
+              Leveraging Ligurian current drift to offset slight lateral detour distance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. IMPACT & BUSINESS MODEL (#impact & #business) -->
+  <section id="impact" class="py-20 relative border-t border-sky-400/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Big Metric Cards -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">Measurable Impact</p>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Ecology Aligned with Maritime Economics</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 mb-20">
+        <div class="glass-card rounded-2xl p-7 text-center hover:border-ocean-mint/40 transition">
+          <p class="font-display font-bold text-4xl sm:text-5xl text-ocean-mint mb-2">40–60%</p>
+          <p class="font-semibold text-white text-base mb-1">Collision Risk Reduction</p>
+          <p class="text-xs text-slate-400">Lower vessel–whale overlap across pilot corridors via AIS vs. heatmap tracking.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-7 text-center hover:border-ocean-mint/40 transition">
+          <p class="font-display font-bold text-4xl sm:text-5xl text-white mb-2">5–8%</p>
+          <p class="font-semibold text-white text-base mb-1">Fuel &amp; CO₂ Savings</p>
+          <p class="text-xs text-slate-400">Current-optimized routing offsets subscription cost &amp; cuts GHG emissions.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-7 text-center hover:border-ocean-mint/40 transition">
+          <p class="font-display font-bold text-4xl sm:text-5xl text-ocean-cyan mb-2">&euro;0</p>
+          <p class="font-semibold text-white text-base mb-1">Onboard Hardware Cost</p>
+          <p class="text-xs text-slate-400">Pure software API/plugin deployed across ECDIS &amp; bridge tablets in days.</p>
+        </div>
+      </div>
+
+      <!-- Business Loop Diagram -->
+      <div id="business" class="pt-4">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">Sustainable Business Model</p>
+          <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Self-Reinforcing Value Loop</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+          <div class="glass-card rounded-2xl p-5 text-center">
+            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-sky-500/15 text-ocean-cyan flex items-center justify-center font-display font-bold">01</div>
+            <h4 class="font-semibold text-white text-sm mb-1">Operators</h4>
+            <p class="text-xs text-slate-400">Mediterranean superyachts, ferries &amp; commercial fleets.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 text-center">
+            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-ocean-mint/15 text-ocean-mint flex items-center justify-center font-display font-bold">02</div>
+            <h4 class="font-semibold text-white text-sm mb-1">SaaS Plugin</h4>
+            <p class="text-xs text-slate-400">Per-vessel monthly subscription &amp; routing API licensing.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 text-center">
+            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-ocean-mint/15 text-ocean-mint flex items-center justify-center font-display font-bold">03</div>
+            <h4 class="font-semibold text-white text-sm mb-1">Direct ROI</h4>
+            <p class="text-xs text-slate-400">5–8% fuel savings, lower insurance &amp; green-port incentives.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 text-center">
+            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-sky-500/15 text-ocean-cyan flex items-center justify-center font-display font-bold">04</div>
+            <h4 class="font-semibold text-white text-sm mb-1">Dynamic Ocean Data</h4>
+            <p class="text-xs text-slate-400">Anonymized telemetry improves MPAs &amp; B2G dashboards.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. COMPETITION COMPARISON TABLE -->
+  <section class="py-16 relative">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">Competitive Edge</p>
+        <h2 class="font-display font-bold text-3xl text-white">Why CetoNav Wins</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-sky-400/20 text-xs uppercase tracking-wider text-slate-400">
+                <th class="py-4 px-5">Capability</th>
+                <th class="py-4 px-4 text-center">REPCET</th>
+                <th class="py-4 px-4 text-center">Whale Alert</th>
+                <th class="py-4 px-4 text-center">Thermal Cameras</th>
+                <th class="py-4 px-5 text-center text-ocean-mint bg-ocean-mint/10 border-x border-ocean-mint/30 font-display text-sm normal-case">CetoNav</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sky-400/10 text-slate-300">
+              <tr>
+                <td class="py-4 px-5 font-medium text-white">24/7 All-Weather</td>
+                <td class="py-4 px-4 text-center text-slate-500">Visual only</td>
+                <td class="py-4 px-4 text-center text-slate-500">Crowdsourced</td>
+                <td class="py-4 px-4 text-center text-ocean-mint">&#x2713;</td>
+                <td class="py-4 px-5 text-center text-ocean-mint font-bold bg-ocean-mint/5 border-x border-ocean-mint/30">&#x2713;</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 font-medium text-white">72h Predictive</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-5 text-center text-ocean-mint font-bold bg-ocean-mint/5 border-x border-ocean-mint/30">&#x2713;</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 font-medium text-white">Zero Hardware</td>
+                <td class="py-4 px-4 text-center text-ocean-mint">&#x2713;</td>
+                <td class="py-4 px-4 text-center text-ocean-mint">&#x2713;</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times; (€€€)</td>
+                <td class="py-4 px-5 text-center text-ocean-mint font-bold bg-ocean-mint/5 border-x border-ocean-mint/30">&#x2713;</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 font-medium text-white">Direct Fuel ROI</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-4 text-center text-ocean-coral">&times;</td>
+                <td class="py-4 px-5 text-center text-ocean-mint font-bold bg-ocean-mint/5 border-x border-ocean-mint/30">&#x2713; (5–8%)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ROADMAP, TEAM & FOOTER (#roadmap) -->
+  <section id="roadmap" class="py-20 border-t border-sky-400/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- 18-Month Roadmap -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-ocean-mint mb-2">18-Month Roadmap</p>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">From Concept to Pelagos Pilot</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 relative mb-20">
+        <div class="glass-card rounded-2xl p-6 relative">
+          <span class="inline-block px-3 py-1 rounded-full bg-ocean-mint/15 text-ocean-mint text-xs font-mono font-semibold mb-3">Q1 2027</span>
+          <h3 class="font-display font-bold text-lg text-white mb-2">PoC &amp; MOPC 2027</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Finalize web proof-of-concept using open-source satellite SST, chlorophyll-a &amp; AIS data. Pitch at the Oceanographic Museum of Monaco.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 relative border-sky-400/30">
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-ocean-cyan text-xs font-mono font-semibold mb-3">Q3 2027</span>
+          <h3 class="font-display font-bold text-lg text-white mb-2">Pelagos Pilot (10 Vessels)</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Onboard initial Mediterranean yacht managers and ferry operators to validate 72h predictions and log real-world fuel savings.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 relative">
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 text-ocean-cyan text-xs font-mono font-semibold mb-3">Q2 2028</span>
+          <h3 class="font-display font-bold text-lg text-white mb-2">Mediterranean Scale-Up</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Expand across 50–250+ active vessels in France, Italy, and Spain, establishing Dynamic MSP data partnerships with port authorities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Team Card -->
+      <div class="max-w-2xl mx-auto">
+        <div class="glass-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+          <div class="w-20 h-20 shrink-0 rounded-2xl bg-gradient-to-br from-ocean-mint/25 to-sky-500/20 border border-ocean-mint/40 flex items-center justify-center font-display font-bold text-2xl text-ocean-mint">
+            PS
+          </div>
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
+              <h3 class="font-display font-bold text-xl text-white">Pan ShiQi <span class="text-slate-400 font-normal text-base">(Suskia)</span></h3>
+              <span class="inline-block mx-auto sm:mx-0 px-2.5 py-0.5 rounded-full bg-ocean-mint/15 text-ocean-mint text-xs font-semibold">Founder</span>
+            </div>
+            <p class="text-sm text-sky-300 mb-2">Marine Technology Undergraduate &bull; Xiamen University Malaysia</p>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Combining oceanographic domain knowledge with AI &amp; web prototyping to build scalable, commercially viable marine conservation technology.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-sky-400/15 py-8 bg-[#030810]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white text-sm">Ceto<span class="text-ocean-mint">Nav</span></span>
+        <span class="text-slate-600">|</span>
+        <span>Monaco Ocean Protection Challenge 2027</span>
+      </div>
+      <p>Pilot Target: Pelagos Sanctuary, Mediterranean &nbsp;|&nbsp; &copy; 2027 CetoNav</p>
+    </div>
+  </footer>
+
+  <!-- PILOT REQUEST MODAL -->
+  <div id="pilot-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 sm:p-7 relative border-ocean-mint/30">
+      <button onclick="closePilotModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h3 class="font-display font-bold text-xl text-white mb-1">Request Pelagos Pilot</h3>
+      <p class="text-xs text-slate-400 mb-5">Partner with CetoNav for the 2027 Mediterranean routing validation.</p>
+
+      <form onsubmit="submitPilotForm(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+          <input required type="text" placeholder="Capt. Jean Moreau" class="w-full px-3.5 py-2.5 rounded-xl bg-[#040B14] border border-sky-400/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ocean-mint" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Organization / Fleet</label>
+          <input required type="text" placeholder="Monaco Yacht Management" class="w-full px-3.5 py-2.5 rounded-xl bg-[#040B14] border border-sky-400/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ocean-mint" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Vessel Count</label>
+            <input required type="number" min="1" placeholder="5" class="w-full px-3.5 py-2.5 rounded-xl bg-[#040B14] border border-sky-400/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ocean-mint" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Work Email</label>
+            <input required type="email" placeholder="name@fleet.mc" class="w-full px-3.5 py-2.5 rounded-xl bg-[#040B14] border border-sky-400/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ocean-mint" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-ocean-mint text-[#040B14] font-semibold text-sm hover:bg-[#34f7c7] transition mt-2">
+          Submit Pilot Request
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY NOTICE MODAL -->
+  <div id="summary-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 relative border-sky-400/30 text-center">
+      <button onclick="closeSummaryModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-ocean-mint/15 text-ocean-mint flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <h3 class="font-display font-bold text-lg text-white mb-2">MOPC 2027 Executive Summary</h3>
+      <p class="text-xs text-slate-400 leading-relaxed mb-5">
+        Attach your exported <code class="text-ocean-mint">MOPC_BusinessConcepts_CetoNav.pdf</code> file to this button when deploying to Vercel/GitHub.
+      </p>
+      <button onclick="closeSummaryModal()" class="px-6 py-2.5 rounded-xl bg-ocean-surface border border-sky-400/30 text-white text-sm font-medium hover:border-ocean-mint transition">
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden toast-enter">
+    <div class="px-5 py-3 rounded-xl bg-ocean-surface border border-ocean-mint/50 shadow-2xl shadow-ocean-mint/15 flex items-center gap-3 text-sm text-white">
+      <span class="w-2.5 h-2.5 rounded-full bg-ocean-mint"></span>
+      <span id="toast-msg">Pilot request submitted successfully!</span>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SIMULATOR & UI LOGIC -->
+  <script>
+    // State
+    let routeMode = 'eco'; // 'eco' | 'standard'
+    let forecastHour = 0;  // 0 to 72
+    let isPlaying = false;
+    let playInterval = null;
+    let pulsePhase = 0;
+
+    const canvas = document.getElementById('pelagosCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('map-container');
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Normalized Coordinates (0..1) representing Pelagos Sanctuary (Monaco -> Corsica)
+    const monaco = { x: 0.16, y: 0.24, label: 'Monaco' };
+    const corsica = { x: 0.84, y: 0.76, label: 'Bastia / Calvi' };
+
+    function getHotspots(tNorm) {
+      // Two drifting whale probability hotspots reacting to Ligurian currents
+      return [
+        {
+          x: 0.44 + Math.sin(tNorm * Math.PI * 1.1) * 0.08,
+          y: 0.46 + (tNorm - 0.5) * 0.10,
+          r: 0.145
+        },
+        {
+          x: 0.62 - Math.cos(tNorm * Math.PI) * 0.06,
+          y: 0.60 + Math.sin(tNorm * Math.PI * 0.8) * 0.07,
+          r: 0.105
+        }
+      ];
+    }
+
+    function drawMap() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const tNorm = forecastHour / 72;
+
+      // Clear background
+      ctx.clearRect(0, 0, w, h);
+
+      // Bathymetric radial gradient
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.05, w * 0.5, h * 0.5, w * 0.75);
+      bgGrad.addColorStop(0, '#09223B');
+      bgGrad.addColorStop(1, '#040B14');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle latitude/longitude grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= w; gx += 60) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy <= h; gy += 60) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Faint Pelagos Sanctuary polygon outline
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.setLineDash([5, 6]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, h * 0.18);
+      ctx.lineTo(w * 0.35, h * 0.12);
+      ctx.lineTo(w * 0.92, h * 0.38);
+      ctx.lineTo(w * 0.88, h * 0.88);
+      ctx.lineTo(w * 0.22, h * 0.78);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Label Sanctuary
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.font = '600 10px "Space Grotesk", sans-serif';
+      ctx.fillText('PELAGOS SANCTUARY — LIGURIAN SEA', w * 0.05, h * 0.92);
+
+      // Faint Ocean Current Arrows shifting with time slider
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1.3;
+      const angle = -0.35 + Math.sin(tNorm * Math.PI) * 0.22;
+      for (let cx = 0.18; cx <= 0.85; cx += 0.16) {
+        for (let cy = 0.25; cy <= 0.8; cy += 0.22) {
+          const px = w * cx;
+          const py = h * cy;
+          const len = 18;
+          const ex = px + Math.cos(angle) * len;
+          const ey = py + Math.sin(angle) * len;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          // Arrow tip
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex - Math.cos(angle - 0.5) * 5, ey - Math.sin(angle - 0.5) * 5);
+          ctx.stroke();
+        }
+      }
+
+      // Stylized Coastline Hints (North: Riviera / Monaco, South-East: Corsica)
+      ctx.fillStyle = '#0D2136';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+
+      // Monaco / Riviera Coast
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(w * 0.36, 0);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.18, w * 0.16, h * 0.22);
+      ctx.quadraticCurveTo(w * 0.06, h * 0.26, 0, h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Corsica Island tip
+      ctx.beginPath();
+      ctx.moveTo(w * 0.78, h);
+      ctx.quadraticCurveTo(w * 0.82, h * 0.74, w * 0.87, h * 0.68);
+      ctx.quadraticCurveTo(w * 0.96, h * 0.78, w, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pulsing Whale Probability Hotspots
+      const hotspots = getHotspots(tNorm);
+      const pulse = 1 + Math.sin(pulsePhase) * 0.06;
+      hotspots.forEach((spot, idx) => {
+        const sx = w * spot.x;
+        const sy = h * spot.y;
+        const sr = Math.min(w, h) * spot.r * pulse;
+
+        const grad = ctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
+        grad.addColorStop(0, 'rgba(255, 77, 77, 0.72)');
+        grad.addColorStop(0.55, 'rgba(255, 140, 66, 0.32)');
+        grad.addColorStop(1, 'rgba(255, 77, 77, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner ring
+        ctx.strokeStyle = 'rgba(255, 77, 77, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr * 0.38, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Hotspot label
+        if (idx === 0) {
+          ctx.fillStyle = 'rgba(255, 210, 210, 0.85)';
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText('Fin Whale Zone', sx - 32, sy + 3);
+        }
+      });
+
+      const mx = w * monaco.x;
+      const my = h * monaco.y;
+      const cx = w * corsica.x;
+      const cy = h * corsica.y;
+
+      // Standard Direct Route
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(cx, cy);
+      if (routeMode === 'standard') {
+        ctx.strokeStyle = '#FF4D4D';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#FF4D4D';
+        ctx.shadowBlur = 12;
+      } else {
+        ctx.strokeStyle = 'rgba(255, 77, 77, 0.45)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 6]);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // CetoNav Eco-Route (Smooth curved Bezier avoiding primary hotspot)
+      const curveOffset = Math.sin(tNorm * Math.PI * 1.1) * 0.14;
+      const cp1x = w * (0.48 + curveOffset);
+      const cp1y = h * (0.14 + Math.max(0, curveOffset) * 0.4);
+      const cp2x = w * (0.76 + curveOffset * 0.5);
+      const cp2y = h * 0.28;
+
+      if (routeMode === 'eco') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, cx, cy);
+        ctx.strokeStyle = '#00F0B5';
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = '#00F0B5';
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+        ctx.restore();
+
+        // Moving vessel dot along Bezier curve
+        const vt = (pulsePhase * 0.08) % 1;
+        const vx = Math.pow(1-vt,3)*mx + 3*Math.pow(1-vt,2)*vt*cp1x + 3*(1-vt)*Math.pow(vt,2)*cp2x + Math.pow(vt,3)*cx;
+        const vy = Math.pow(1-vt,3)*my + 3*Math.pow(1-vt,2)*vt*cp1y + 3*(1-vt)*Math.pow(vt,2)*cp2y + Math.pow(vt,3)*cy;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Moving vessel dot along Standard Direct Route
+        const vt = (pulsePhase * 0.08) % 1;
+        const vx = mx + (cx - mx) * vt;
+        const vy = my + (cy - my) * vt;
+        ctx.fillStyle = '#FF8C42';
+        ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Port Markers
+      [
+        { x: mx, y: my, label: 'Monaco', color: '#00F0B5', ox: 10, oy: -8 },
+        { x: cx, y: cy, label: 'Corsica (Bastia)', color: '#38BDF8', ox: -95, oy: 18 }
+      ].forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#040B14';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '600 12px "Space Grotesk", sans-serif';
+        ctx.fillText(p.label, p.x + p.ox, p.y + p.oy);
+      });
+    }
+
+    function updateKPIs() {
+      const tNorm = forecastHour / 72;
+      const riskVal = document.getElementById('kpi-risk-value');
+      const riskLabel = document.getElementById('kpi-risk-label');
+      const riskBadge = document.getElementById('kpi-risk-badge');
+      const riskBar = document.getElementById('kpi-risk-bar');
+
+      const noiseVal = document.getElementById('kpi-noise-value');
+      const noiseBadge = document.getElementById('kpi-noise-badge');
+
+      const fuelVal = document.getElementById('kpi-fuel-value');
+      const fuelLabel = document.getElementById('kpi-fuel-label');
+      const fuelBadge = document.getElementById('kpi-fuel-badge');
+      const fuelSub = document.getElementById('kpi-fuel-sub');
+
+      if (routeMode === 'eco') {
+        const risk = Math.round(22 - Math.sin(tNorm * Math.PI) * 4);
+        const diff = 78 - risk;
+        riskVal.textContent = risk + '%';
+        riskVal.className = 'font-display font-bold text-3xl text-ocean-mint';
+        riskLabel.textContent = 'Low Risk';
+        riskBadge.textContent = `-${diff}% vs Direct`;
+        riskBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint';
+        riskBar.style.width = risk + '%';
+        riskBar.className = 'h-full rounded-full bg-ocean-mint transition-all duration-300';
+
+        noiseVal.textContent = '169';
+        noiseBadge.textContent = '-9 dB Quieter';
+        noiseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint';
+
+        const saved = (6.4 + Math.sin(tNorm * Math.PI) * 1.1).toFixed(1);
+        fuelVal.textContent = `-${saved}%`;
+        fuelVal.className = 'font-display font-bold text-3xl text-ocean-mint';
+        fuelLabel.textContent = 'Saved / Voyage';
+        fuelBadge.textContent = 'Eco-Optimized';
+        fuelBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ocean-mint/15 text-ocean-mint';
+        fuelSub.textContent = 'Leveraging Ligurian current drift to offset slight lateral detour distance.';
+      } else {
+        const risk = Math.round(78 + Math.sin(tNorm * Math.PI) * 6);
+        riskVal.textContent = risk + '%';
+        riskVal.className = 'font-display font-bold text-3xl text-ocean-coral';
+        riskLabel.textContent = 'High Risk';
+        riskBadge.textContent = 'Direct Overlap';
+        riskBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-ocean-coral';
+        riskBar.style.width = risk + '%';
+        riskBar.className = 'h-full rounded-full bg-ocean-coral transition-all duration-300';
+
+        noiseVal.textContent = '178';
+        noiseBadge.textContent = 'High Acoustic Stress';
+        noiseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-ocean-coral';
+
+        fuelVal.textContent = 'Baseline';
+        fuelVal.className = 'font-display font-bold text-3xl text-slate-300';
+        fuelLabel.textContent = '0% Saved';
+        fuelBadge.textContent = 'Unoptimized';
+        fuelBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/60 text-slate-300';
+        fuelSub.textContent = 'Direct path crosses predicted fin whale zone with higher hydrodynamic drag.';
+      }
+    }
+
+    function setRouteMode(mode) {
+      routeMode = mode;
+      const btnEco = document.getElementById('btn-eco');
+      const btnStd = document.getElementById('btn-standard');
+      if (mode === 'eco') {
+        btnEco.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-ocean-mint text-[#040B14] shadow-md shadow-ocean-mint/20';
+        btnStd.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white';
+      } else {
+        btnStd.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-ocean-coral text-white shadow-md shadow-red-500/20';
+        btnEco.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white';
+      }
+      updateKPIs();
+    }
+
+    function handleSlider(val) {
+      forecastHour = parseInt(val, 10);
+      document.getElementById('canvas-time-label').textContent = forecastHour === 0 ? 'Now (+0h)' : `+${forecastHour}h Forecast`;
+      updateKPIs();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').classList.toggle('hidden', isPlaying);
+      document.getElementById('pause-icon').classList.toggle('hidden', !isPlaying);
+      if (isPlaying) {
+        playInterval = setInterval(() => {
+          forecastHour = (forecastHour + 1) % 73;
+          document.getElementById('time-slider').value = forecastHour;
+          handleSlider(forecastHour);
+        }, 90);
+      } else {
+        clearInterval(playInterval);
+      }
+    }
+
+    // Animation loop
+    function animate() {
+      pulsePhase += 0.04;
+      drawMap();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      updateKPIs();
+      animate();
+    });
+
+    // Modals & Toast
+    function openPilotModal() {
+      const m = document.getElementById('pilot-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closePilotModal() {
+      const m = document.getElementById('pilot-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function submitPilotForm(e) {
+      e.preventDefault();
+      closePilotModal();
+      e.target.reset();
+      showToast('Thank you! Our team will reach out regarding your Pelagos pilot.');
+    }
+
+    function openSummaryModal() {
+      const m = document.getElementById('summary-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeSummaryModal() {
+      const m = document.getElementById('summary-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 4000);
+    }
+  </script>
+</body>
+</html>
